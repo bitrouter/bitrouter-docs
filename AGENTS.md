@@ -2,6 +2,8 @@
 
 Next.js 16 (App Router) + fumadocs site for [bitrouter.ai](https://bitrouter.ai) — landing, models catalog, recipes, blog, changelog, and the documentation under `content/docs/`.
 
+For OSS claims, use the matching tag or commit in [bitrouter/bitrouter](https://github.com/bitrouter/bitrouter). Read its specifications, schemas, CLI definitions, fixtures and tests. This site owns its explanations, examples and publishing schedule. Its release jobs pull public upstream releases or can be started here for a tag. An upstream change can ship independently of any site PR.
+
 ## Website maintenance workflow
 
 Use [AgentReady](https://www.agentready.org/)'s Find → Read → Act sequence and the project procedure in [docs/AGENT_READINESS.md](docs/AGENT_READINESS.md). AgentReady's optional features that this site already ships, including Markdown mirrors, are maintained project contracts. Preserve the product and authoring rules below.

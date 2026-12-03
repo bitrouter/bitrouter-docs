@@ -4,8 +4,8 @@ name: On BitRouter Release — update docs
 # release notes (+ the linked PR diffs) and edits the affected docs pages, then
 # peter-evans/create-pull-request opens a PR for human review.
 #
-# The `bitrouter-release` dispatch is already fired by bitrouter/bitrouter's
-# .github/workflows/notify-release.yml — no change needed on the source side.
+# The site polls upstream GitHub Releases. Manual or optional tagged dispatches
+# can request an update sooner. All publication work runs in this repository.
 # This flow is complementary to sync-changelog.yml (which records WHAT changed);
 # this one updates the HOW-TO pages. They never edit each other's files.
 #
@@ -22,7 +22,7 @@ on:
         required: false
         default: ""
   schedule:
-    - cron: "37 6 * * *" # daily safety net in case a dispatch is missed
+    - cron: "37 6 * * *" # read new OSS releases, including prereleases
 
 permissions:
   contents: write
@@ -32,12 +32,37 @@ concurrency:
   group: docs-release-${{ github.event.client_payload.tag || github.event.inputs.tag || 'latest' }}
   cancel-in-progress: false
 
-env:
-  TAG: ${{ github.event.client_payload.tag || github.event.inputs.tag }}
-
 jobs:
+  releases:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tags: ${{ steps.select.outputs.tags }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: select
+        env:
+          REQUESTED_TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/select-oss-releases.mjs
+
   update-docs:
-    name: Draft docs update for a release
+    name: Draft docs update for ${{ matrix.tag }}
+    needs: releases
+    if: needs.releases.outputs.tags != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJSON(needs.releases.outputs.tags) }}
+    concurrency:
+      group: docs-pages-${{ matrix.tag }}
+      cancel-in-progress: false
+    env:
+      TAG: ${{ matrix.tag }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -48,20 +73,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Resolve release tag
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="${TAG}"
-          if [ -z "$TAG" ]; then
-            TAG="$(gh release view --repo bitrouter/bitrouter --json tagName --jq .tagName)"
-          fi
-          if [ -z "$TAG" ]; then
-            echo "::error::could not resolve a release tag"; exit 1
-          fi
-          echo "TAG=$TAG" >> "$GITHUB_ENV"
-          echo "Resolved release tag: $TAG"
 
       - name: Install pi
         run: npm install -g --ignore-scripts @earendil-works/pi-coding-agent
@@ -105,9 +116,12 @@ jobs:
                  gh pr view <N> --repo bitrouter/bitrouter --json title,body
                  gh pr diff <N> --repo bitrouter/bitrouter
 
-          SCOPE — edit ONLY existing pages under these directories:
-            content/docs/get-started/  content/docs/concepts/  content/docs/features/
-            content/docs/guides/       content/docs/integrations/
+            3. Verify OSS behavior against specs/, CLI definitions, schemas and tests in
+               bitrouter/bitrouter at the release tag. Use the changed code for older tags
+               that predate the specs/ tree. Treat website prose as a downstream guide.
+
+          SCOPE — edit ONLY affected existing guides under content/docs/(guide)/,
+          content/docs/self-hosting/ or docs/oss/.
           Match each release note to the closest existing page. Do NOT create new pages
           or paths, and do NOT restructure navigation (the meta.json files).
 

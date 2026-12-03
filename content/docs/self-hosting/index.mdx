@@ -24,7 +24,7 @@ This starts a loopback-only router with local authentication skipped. No configu
 | Let another machine call it | TLS, `skip_auth: false`, and virtual keys |
 | Preserve identity, metering, or adaptive evidence | SQLite, Postgres, or MySQL plus backups |
 
-The open-source binary includes protocol translation, routing, server tools, MCP/ACP integration, and OpenTelemetry export. Request checks require a [compiled extension in a custom host](https://github.com/bitrouter/bitrouter/blob/main/docs/GUARDRAILS_EXTENSION.md); the default `bro` binary does not include a matcher. BitRouter Cloud adds managed provider access, billing, and a hosted control plane; it does not replace the local binary.
+The open-source binary includes protocol translation, routing, server tools, MCP/ACP integration, and OpenTelemetry export. Request checks require a [compiled extension in a custom host](https://github.com/bitrouter/bitrouter-docs/blob/main/docs/oss/request-checks.md); the default `bro` binary does not include a matcher. BitRouter Cloud adds managed provider access, billing, and a hosted control plane; it does not replace the local binary.
 
 <Callout type="info">
 You can attach a Cloud account with `bro cloud login` while continuing to route through your own provider accounts from the same process.
@@ -468,3 +468,5 @@ Then send one request and confirm that the collector receives the trace. A `stop
   <Card title="Request receipts" href="/docs/cli/request-receipts" description="Inspect actual serving routes and usage." />
   <Card title="CLI reference" href="/docs/usage/cli#init-and-config" description="Inspect every command and flag used here." />
 </Cards>
+
+For the standalone binaries, see the [operator CLI reference](https://github.com/bitrouter/bitrouter-docs/blob/main/docs/oss/cli.md) and [distribution profiles](https://github.com/bitrouter/bitrouter-docs/blob/main/docs/oss/distribution.md).

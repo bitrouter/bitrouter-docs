@@ -2,10 +2,9 @@ name: Sync Changelog
 
 # Generates changelog entries from bitrouter/bitrouter GitHub Releases. Three
 # triggers:
-#   • repository_dispatch (bitrouter-release) — fired by the source repo's
-#     release workflow; near-instant per release.
+#   • repository_dispatch (bitrouter-release) — optional tagged refresh.
 #   • workflow_dispatch — manual run, optionally for one tag or a backfill.
-#   • schedule — daily safety net in case a dispatch is missed.
+#   • schedule — pull recent upstream releases, including prereleases.
 #
 # The run then forks on what it generated (see scripts/sync-changelog.mjs):
 #

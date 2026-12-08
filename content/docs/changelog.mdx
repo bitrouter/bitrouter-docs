@@ -7,6 +7,60 @@ description: Product updates and release notes for BitRouter, newest first.
 
 Every release on one page. Subscribe with [RSS](/changelog/rss.xml) or [Atom](/changelog/atom.xml).
 
+<a id="v1-0-0-beta-2" />
+
+## v1.0.0-beta.2
+
+2026-12-08
+
+### Gateway core and BRO
+
+Beta.1 split BitRouter into two independently installable programs. The gateway
+(`bitrouter`) holds provider credentials, routes inference and records tenant
+usage. The `bitrouter-bro` package installs `bro`, which runs agents where
+the workspace lives. BRO keeps thread
+checkpoints, tool results and approvals on that machine, so an operator can
+inspect a pending action or resume a thread. Use `bro core install` to install
+a local gateway, or set `BITROUTER_ENDPOINT` to use an existing one. Each
+executable has its own update command. [Installation and updates](skills/bitrouter/references/updating.md)
+
+### Protocols and specifications
+
+The specifications now separate wire contracts, observable gateway and BRO
+behavior, and repository rules. Each protocol names its own revision,
+independently of the package version. [Specification index](specs/README.md)
+
+- **Control.** Installation administration moves to `/v1beta/control` on a
+  separate listener with management credentials. Clients can discover which
+  operations they may perform. Existing shared-gateway installations need to
+  migrate their configuration and database layout before starting the
+  single-instance gateway. [Control API](specs/protocol/control/README.md)
+- **Executions.** A caller can assign an ID before submitting a generation. If
+  the stream drops, it can use that ID to retrieve the outcome without issuing
+  a second generation. The `executions/1.0.0-beta.2` receipt records the
+  provider's finish reason for each attempt when one was observed. A Chat
+  completion with an error finish is recorded as failed even if the provider
+  returned HTTP 200. [Executions](specs/protocol/executions/README.md)
+- **Policy and Eval.** An evaluator can test a specific routing revision and
+  retain a snapshot of its results. Changing live routing requires an operator
+  to publish and activate a policy revision. [Policy](specs/protocol/policy/README.md) · [Eval](specs/protocol/eval/README.md)
+
+### Client compatibility
+
+The gateway accepts Messages text documents and titles, Responses file URLs,
+and provider file IDs. Requests with a provider file ID stay on one eligible
+target without fallback. A conversion that would lose file data fails before
+dispatch. [File inputs](specs/behavior/gateway/file-inputs.md)
+
+PostgreSQL tenancy now tolerates a slow ownership check. If the gateway loses
+its database lock, it stops dispatching and exits so its supervisor can restart it.
+
+Upgrade the Rust `bitrouter-ai` and `bitrouter-sdk` crates together. Move
+administration code from `OperatorClient` to `ControlClient` and handle
+`DataContent::ProviderFile` in exhaustive matches. For registry readers,
+remove `stable_v1` and `beta_revisions` from `ReaderPolicy`. The installed
+reader selects the wire revision it supports.
+
 <a id="v1-0-0-alpha-33" />
 
 ## v1.0.0-alpha.33

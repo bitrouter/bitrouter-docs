@@ -1,6 +1,6 @@
 # Plan: relocate BitRouter docs into `bitrouter-docs` + agent-updated docs on release
 
-**Status:** proposal for review — no code changed yet.
+**Historical proposal.** Current OSS authority and publication instructions are in [AGENTS.md](../AGENTS.md). The site reads upstream releases on its own schedule. The source-side dispatch below records the earlier design.
 **Decisions locked (this session):** agent depth = *release notes + PR diffs*; runner = *pi (`pi -p`) via BitRouter Cloud, DIY-wired*; generated pages = *site-owned generators*.
 
 ---
